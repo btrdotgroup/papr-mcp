@@ -157,7 +157,7 @@ To switch to live data, disconnect and connect again, then pick **Live data**.
 
 A 1 page send costs ₹44, including GST. No subscription and no monthly fee. You top up a prepaid wallet and each send is charged to it.
 
-More pages, colour and extra copies cost more. `get_quote` shows the exact price before you send. In heavy rain or peak demand, a delivery surcharge of up to ₹50 per send can apply after a send is placed; it shows on the send. GST-registered businesses get a monthly tax invoice and can claim the GST.
+More pages, colour and extra copies cost more. `get_quote` shows the exact price before you send. In heavy rain, late at night or at peak demand, a delivery surcharge of up to ₹50 per send can apply. The cap is shown before you send, and any surcharge is shown on the send and in your statement. GST-registered businesses get a monthly tax invoice and can claim the GST.
 
 ## Privacy
 
