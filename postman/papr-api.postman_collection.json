@@ -1,0 +1,1083 @@
+{
+  "info": {
+    "name": "Papr API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Papr (withpapr.com) prints a document close to the recipient and delivers it to any covered address in India, with tracking and a delivery record.\n\nSetup:\n1. Sign in at https://withpapr.com. An owner creates an API key under Developers. Pick mode Test.\n2. Set the collection variable `apiKey` to the `papr_test_...` key (use the Current value column so it stays on your machine).\n3. Run the requests in order. Test mode never prints, delivers or charges. The test wallet starts at ₹10,000 and a test send is delivered in about a minute.\n\nSwitch to a `papr_live_...` key only when you want real sends charged to your wallet.\n\nAPI version 2026-12-01. Reference: https://withpapr.com/docs/api. Support: hello@withpapr.com."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.withpapr.com/v1"
+    },
+    {
+      "key": "apiKey",
+      "value": "papr_test_replace_me"
+    },
+    {
+      "key": "sendId",
+      "value": ""
+    },
+    {
+      "key": "contactId",
+      "value": ""
+    },
+    {
+      "key": "webhookEndpointId",
+      "value": ""
+    },
+    {
+      "key": "webhookDeliveryId",
+      "value": ""
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    },
+    {
+      "key": "webhookUrl",
+      "value": "https://example.com/papr-webhook"
+    },
+    {
+      "key": "testPdfBase64",
+      "value": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA0OSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDc2MCBUZCAoUGFwciB0ZXN0IGRvY3VtZW50KSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDM0MCAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjQxMAolJUVPRgo="
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Setup",
+      "description": "Check the key works and see the wallet. With a test key you see the test wallet.",
+      "item": [
+        {
+          "name": "Get balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/balance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "balance"
+              ]
+            },
+            "description": "Returns `balance_paise`, `credit_limit_paise` and `available_paise`. Sends fail with `402 insufficient_funds` when the available amount is lower than the price."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('has available_paise', () => pm.expect(pm.response.json()).to.have.property('available_paise'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset the test wallet",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/test/balance/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "test",
+                "balance",
+                "reset"
+              ]
+            },
+            "description": "Test keys only. Sets the test wallet back to ₹10,000."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Quote",
+      "item": [
+        {
+          "name": "Price a send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/quote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page_count\": 1,\n  \"color_mode\": \"bw\",\n  \"copies\": 1,\n  \"pincode\": \"560103\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Price before you send, in paise, GST included. `express` says whether the address is in an express PIN code. `held_until` is set when a send made now falls outside your delivery hours."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('has amount_paise', () => pm.expect(pm.response.json()).to.have.property('amount_paise'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Send, track, cancel",
+      "item": [
+        {
+          "name": "Create a send (JSON, base64 document)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Reuse the same key when you retry, so a send is never created twice."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_base64\": \"{{testPdfBase64}}\",\n  \"file_name\": \"test-document.pdf\",\n  \"color_mode\": \"bw\",\n  \"copies\": 1,\n  \"reference\": \"POSTMAN-001\",\n  \"recipient\": {\n    \"name\": \"Priya Sharma\",\n    \"phone\": \"9876543210\",\n    \"house_number\": \"Office 402\",\n    \"floor\": \"4\",\n    \"building\": \"Prestige Tech Park\",\n    \"area\": \"Marathahalli Outer Ring Road\",\n    \"landmark\": \"Opposite the Kadubeesanahalli bus stop\",\n    \"city\": \"Bengaluru\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"560103\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Charges the wallet and routes the document to a printer close to the recipient. The recipient needs a 10 digit mobile and a structured address. `testPdfBase64` holds a one-page sample document. Saves the send id to `sendId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('send created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const s = pm.response.json();",
+                  "if (s.id) pm.collectionVariables.set('sendId', s.id);",
+                  "pm.test('test mode', () => pm.expect(s.livemode).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a send (multipart, your file)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Reuse the same key when you retry, so a send is never created twice."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pick a PDF file, up to 200 pages and 50 MB."
+                },
+                {
+                  "key": "color_mode",
+                  "value": "bw",
+                  "type": "text"
+                },
+                {
+                  "key": "copies",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "reference",
+                  "value": "POSTMAN-002",
+                  "type": "text"
+                },
+                {
+                  "key": "recipient",
+                  "value": "{\"name\":\"Priya Sharma\",\"phone\":\"9876543210\",\"house_number\":\"Office 402\",\"floor\":\"4\",\"building\":\"Prestige Tech Park\",\"area\":\"Marathahalli Outer Ring Road\",\"landmark\":\"Opposite the Kadubeesanahalli bus stop\",\"city\":\"Bengaluru\",\"state\":\"Karnataka\",\"pincode\":\"560103\"}",
+                  "type": "text",
+                  "description": "JSON-encoded recipient."
+                }
+              ]
+            },
+            "description": "The same as above with the document uploaded as a file. Choose the file in the Body tab before you send."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('send created (choose a file in the Body tab first)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const s = pm.response.json();",
+                  "if (s.id) pm.collectionVariables.set('sendId', s.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve a send",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sends/{{sendId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends",
+                "{{sendId}}"
+              ]
+            },
+            "description": "Status, tracking link (`tracking.tracking_url`, a Papr page you can share), any delivery problem and the delivery record."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send timeline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sends/{{sendId}}/timeline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends",
+                "{{sendId}}",
+                "timeline"
+              ]
+            },
+            "description": "Every status change for the send."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List sends",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sends?limit=10&status=queued,printing,out_for_delivery",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "value": "queued,printing,out_for_delivery",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Newest first. Filter with `status` and search with `q` (recipient, city, reference). Cursor pagination with `starting_after` and `ending_before`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update a send",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sends/{{sendId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends",
+                "{{sendId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Hand to reception\",\n  \"recipient\": {\n    \"landmark\": \"Next to the main gate\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "While the send is open you can change the phone, floor, landmark or note. Until printing starts you can also change the address."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Advance a test send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/test/sends/{{sendId}}/advance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "test",
+                "sends",
+                "{{sendId}}",
+                "advance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Test keys only. Moves a test send to `printing`, `out_for_delivery`, `delivered` or `failed` right away and fires the same webhooks a real send would."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a send to cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Reuse the same key when you retry, so a send is never created twice."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_base64\": \"{{testPdfBase64}}\",\n  \"file_name\": \"cancel-me.pdf\",\n  \"reference\": \"POSTMAN-CANCEL\",\n  \"recipient\": {\n    \"name\": \"Priya Sharma\",\n    \"phone\": \"9876543210\",\n    \"house_number\": \"Office 402\",\n    \"floor\": \"4\",\n    \"building\": \"Prestige Tech Park\",\n    \"area\": \"Marathahalli Outer Ring Road\",\n    \"landmark\": \"Opposite the Kadubeesanahalli bus stop\",\n    \"city\": \"Bengaluru\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"560103\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "A fresh send for the cancel example. Run Cancel within about 10 seconds, before the test send starts printing."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('send created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const s = pm.response.json();",
+                  "if (s.id) pm.collectionVariables.set('sendId', s.id);",
+                  "pm.test('test mode', () => pm.expect(s.livemode).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel a send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Reuse the same key when you retry, so a send is never created twice."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sends/{{sendId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends",
+                "{{sendId}}",
+                "cancel"
+              ]
+            },
+            "description": "Works until the document is printed. The full amount returns to the wallet. Returns `409` once printing has started."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cancelled', () => pm.expect(pm.response.json().status).to.eql('cancelled'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a failing test send (PIN 000001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Reuse the same key when you retry, so a send is never created twice."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_base64\": \"{{testPdfBase64}}\",\n  \"file_name\": \"fails.pdf\",\n  \"reference\": \"POSTMAN-FAIL\",\n  \"recipient\": {\n    \"name\": \"Priya Sharma\",\n    \"phone\": \"9876543210\",\n    \"house_number\": \"Office 402\",\n    \"floor\": \"4\",\n    \"building\": \"Prestige Tech Park\",\n    \"area\": \"Marathahalli Outer Ring Road\",\n    \"landmark\": \"Opposite the Kadubeesanahalli bus stop\",\n    \"city\": \"Bengaluru\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"000001\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Test mode only. PIN code 000001 makes the send fail at 30 seconds with a full refund and a `send.failed` event. PIN code 000002 makes it late (`send.late`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('send created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const s = pm.response.json();",
+                  "if (s.id) pm.collectionVariables.set('sendId', s.id);",
+                  "pm.test('test mode', () => pm.expect(s.livemode).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Contacts",
+      "item": [
+        {
+          "name": "Create a contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Reuse the same key when you retry, so a send is never created twice."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contacts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contacts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Kumar\",\n  \"company\": \"Acme Ltd\",\n  \"phone\": \"9876543211\",\n  \"house_number\": \"Office 12\",\n  \"floor\": \"2\",\n  \"building\": \"Brigade Towers\",\n  \"area\": \"MG Road\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"pincode\": \"560001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.collectionVariables.set('contactId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List contacts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts?q=Ravi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contacts"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Ravi"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve a contact",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contacts",
+                "{{contactId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update a contact",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contacts",
+                "{{contactId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"floor\": \"3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send to a contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Reuse the same key when you retry, so a send is never created twice."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sends"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_base64\": \"{{testPdfBase64}}\",\n  \"file_name\": \"to-contact.pdf\",\n  \"contact_id\": \"{{contactId}}\",\n  \"reference\": \"POSTMAN-CONTACT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('send created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const s = pm.response.json();",
+                  "if (s.id) pm.collectionVariables.set('sendId', s.id);",
+                  "pm.test('test mode', () => pm.expect(s.livemode).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete a contact",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contacts",
+                "{{contactId}}"
+              ]
+            },
+            "description": "Removes the contact. Past sends keep their recipient."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Webhooks and events",
+      "description": "An owner adds webhook endpoints in the Papr app under Developers, picks the events and the mode, and copies the signing secret. Creating endpoints through the API returns `403 owner_required`.\n\nPapr POSTs each event as JSON. Answer with any 2xx within 10 seconds. Failed deliveries retry for about 3 days. Dedupe on the `webhook-id` header. Signatures follow the Standard Webhooks spec (https://www.standardwebhooks.com).",
+      "item": [
+        {
+          "name": "List webhook endpoints",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/webhook_endpoints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhook_endpoints"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data || []; if (d[0]) pm.collectionVariables.set('webhookEndpointId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send a test event",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/webhook_endpoints/{{webhookEndpointId}}/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhook_endpoints",
+                "{{webhookEndpointId}}",
+                "test"
+              ]
+            },
+            "description": "Sends a `webhook_endpoint.test` event to the endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List deliveries for an endpoint",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/webhook_endpoints/{{webhookEndpointId}}/deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhook_endpoints",
+                "{{webhookEndpointId}}",
+                "deliveries"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data || []; if (d[0]) pm.collectionVariables.set('webhookDeliveryId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry a delivery",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/webhook_deliveries/{{webhookDeliveryId}}/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhook_deliveries",
+                "{{webhookDeliveryId}}",
+                "retry"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events?type=send.*&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "send.*"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Everything that happened in the last 30 days. Filter by `type` and `related_object`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data || []; if (d[0]) pm.collectionVariables.set('eventId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resend an event",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events/{{eventId}}/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events",
+                "{{eventId}}",
+                "resend"
+              ]
+            },
+            "description": "Delivers the event again to every matching endpoint, or to one with `webhook_endpoint_id`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Example: what Papr sends to your endpoint",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "webhook-id",
+                "value": "msg_01jf8x3m2k9q4w7e5r6t8y0u1i"
+              },
+              {
+                "key": "webhook-timestamp",
+                "value": "1765528450"
+              },
+              {
+                "key": "webhook-signature",
+                "value": "v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4="
+              }
+            ],
+            "url": {
+              "raw": "{{webhookUrl}}",
+              "host": [
+                "{{webhookUrl}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_example\",\n  \"object\": \"event\",\n  \"type\": \"send.delivered\",\n  \"api_version\": \"2026-12-01\",\n  \"created_at\": \"2026-12-12T08:58:02.000Z\",\n  \"livemode\": false,\n  \"data\": {\n    \"object\": {\n      \"id\": \"PP-7K3Q9M\",\n      \"object\": \"send\",\n      \"status\": \"delivered\"\n    }\n  },\n  \"request\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Not a Papr API call. This shows the shape of a `send.delivered` delivery so you can point it at your own handler (`webhookUrl`) while you build. The signature here is a sample and will not verify.\n\nTo verify a real delivery: base64-decode the secret after `whsec_`, compute HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{raw body}`, base64-encode it, and compare with each `v1,` value in `webhook-signature`. Reject timestamps more than 5 minutes old.\n\nEvents: send.created, send.printing, send.out_for_delivery, send.delivered, send.cancelled, send.failed, send.late, send.issue_opened, send.issue_resolved, send.surcharge_applied, send.disputed, send.updated, contact.created, contact.updated, contact.deleted, balance.low, topup.succeeded."
+          }
+        }
+      ]
+    }
+  ]
+}
