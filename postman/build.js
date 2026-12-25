@@ -71,7 +71,7 @@ const collection = {
     name: "Papr API",
     schema: "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     description: [
-      "Papr (withpapr.com) prints a document close to the recipient and delivers it to any covered address in India, with tracking and a delivery record.",
+      "We print and deliver your documents anywhere in India in 30 minutes. This collection covers the Papr API (withpapr.com), so your own software can send a document on paper with one API call.",
       "",
       "Setup:",
       "1. Sign in at https://withpapr.com. An owner creates an API key under Developers. Pick mode Test.",
@@ -127,7 +127,7 @@ const collection = {
         req("Create a send (JSON, base64 document)", "POST", "/sends", {
           headers: [jsonHeader, idem],
           body: { mode: "raw", raw: JSON.stringify({ file_base64: "{{testPdfBase64}}", file_name: "test-document.pdf", color_mode: "bw", copies: 1, reference: "POSTMAN-001", recipient }, null, 2).replace('"{{testPdfBase64}}"', '"{{testPdfBase64}}"'), options: { raw: { language: "json" } } },
-          description: "Charges the wallet and routes the document to a printer close to the recipient. The recipient needs a 10 digit mobile and a structured address. `testPdfBase64` holds a one-page sample document. Saves the send id to `sendId`.",
+          description: "Charges the wallet. Papr prints the document and delivers it. The recipient needs a 10 digit mobile and a structured address. `testPdfBase64` holds a one-page sample document. Saves the send id to `sendId`.",
           tests: saveSend,
         }),
         req("Create a send (multipart, your file)", "POST", "/sends", {

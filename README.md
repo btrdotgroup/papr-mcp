@@ -1,6 +1,8 @@
 # Papr MCP server
 
-Papr ([withpapr.com](https://withpapr.com)) prints a document close to the recipient and delivers it to any covered address in India. This repository documents Papr's remote MCP server, so an AI assistant can price, send, track and cancel deliveries and manage your address book for you.
+We print and deliver your documents anywhere in India in 30 minutes. Papr ([withpapr.com](https://withpapr.com)) is a product of Better (Jalan Technology Consulting Pvt Ltd).
+
+This repository documents Papr's remote MCP server. Let your AI assistant send documents on paper for you: it can price, send, track and cancel sends and manage your address book.
 
 Server URL: `https://withpapr.com/mcp` (Streamable HTTP, OAuth 2.1 with dynamic client registration).
 
@@ -8,9 +10,9 @@ There is nothing to install. The server is hosted by Papr. This repo holds the s
 
 ## What it does
 
-You ask your assistant to send a document to someone. It checks the price, confirms with you, and creates the send. Papr prints it near the recipient, puts it in an envelope with your company as the sender, and delivers it. You get a tracking link and a delivery record.
+You ask your assistant to send a document to someone. It checks the price, confirms with you, and creates the send. We print it, put it in an envelope with your company as the sender, and deliver it. You get a tracking link, so you can see when it was delivered.
 
-Delivery: about 30 minutes in express PIN codes. Within one business day in other covered areas. Estimates, not guarantees. Covered cities are listed at [withpapr.com/coverage](https://withpapr.com/coverage).
+Delivery time depends on the address: 30 minutes in express PIN codes, one business day in other covered areas. If we cannot deliver, you get a full refund. Covered cities are listed at [withpapr.com/coverage](https://withpapr.com/coverage).
 
 You pay from your company's prepaid Papr wallet. Every send is charged to that wallet.
 
@@ -130,6 +132,8 @@ Every tool carries a title and `readOnlyHint` or `destructiveHint` annotations, 
 
 File format: PDF, up to 200 pages and 50 MB.
 
+Papr is not a courier or postal service. The delivery record is not proof of legal service.
+
 ## Example prompts
 
 1. "What's my Papr balance?"
@@ -151,9 +155,9 @@ To switch to live data, disconnect and connect again, then pick **Live data**.
 
 ## Pricing
 
-₹44 for a one-page black and white document, GST included. No subscription and no monthly fee. You top up a prepaid wallet and each send is charged to it.
+A 1 page send costs ₹44, including GST. No subscription and no monthly fee. You top up a prepaid wallet and each send is charged to it.
 
-More pages, colour and extra copies cost more. `get_quote` shows the exact price before you send. In heavy rain or peak demand, a delivery surcharge of up to ₹50 per send can apply after a send is placed; it shows on the send. GST-registered businesses get a monthly tax invoice and can claim the GST.
+More pages, colour and extra copies cost more. `get_quote` shows the exact price before you send. In heavy rain, late at night or at peak demand, a delivery surcharge of up to ₹50 per send can apply. The cap is shown before you send, and any surcharge is shown on the send and in your statement. GST-registered businesses get a monthly tax invoice and can claim the GST.
 
 ## Privacy
 
