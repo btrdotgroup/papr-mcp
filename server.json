@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.withpapr/papr",
   "title": "Papr (withpapr.com)",
-  "description": "Print and deliver documents to any address in India, with quotes, tracking and a delivery record.",
+  "description": "Let your AI assistant send documents. We print and deliver them anywhere in India in 30 minutes.",
   "version": "1.0.0",
   "websiteUrl": "https://withpapr.com/developers",
   "remotes": [
