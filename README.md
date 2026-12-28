@@ -128,6 +128,8 @@ Use a `papr_test_` key while you try it, and keep keys out of committed files. K
 | `update_contact` | Write | Changes fields of a saved contact. |
 | `delete_contact` | Write | Removes a contact. Past sends keep their recipient. |
 
+Amounts: Papr counts money in whole paise (100 paise = ₹1). Every `*_paise` field in a tool result comes with `*_rupees` (a decimal number, e.g. 44) and `*_formatted` (e.g. ₹44.00) next to it, and the tool descriptions tell the assistant to quote the rupee fields. So `available_paise: 861800` also reads `available_rupees: 8618` and `available_formatted: "₹8,618.00"`.
+
 Every tool carries a title and `readOnlyHint` or `destructiveHint` annotations, so clients can ask before a write. With read-only access, the write tools return an error saying so.
 
 File format: PDF, up to 200 pages and 50 MB.

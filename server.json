@@ -3,7 +3,7 @@
   "name": "com.withpapr/papr",
   "title": "Papr (withpapr.com)",
   "description": "Let your AI assistant send documents. We print and deliver them anywhere in India in 30 minutes.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://withpapr.com/developers",
   "remotes": [
     {
