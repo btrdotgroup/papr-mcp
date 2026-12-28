@@ -71,7 +71,7 @@
                 "balance"
               ]
             },
-            "description": "Returns `balance_paise`, `credit_limit_paise` and `available_paise`. Sends fail with `402 insufficient_funds` when the available amount is lower than the price."
+            "description": "Returns `balance_paise`, `credit_limit_paise` and `available_paise`, in whole paise (100 paise = ₹1, so 861800 is ₹8,618). Sends fail with `402 insufficient_funds` when the available amount is lower than the price."
           },
           "event": [
             {
@@ -149,7 +149,7 @@
                 }
               }
             },
-            "description": "Price before you send, in paise, GST included. `express` says whether the address is in an express PIN code. `held_until` is set when a send made now falls outside your delivery hours."
+            "description": "Price before you send, in whole paise (100 paise = ₹1, so 4400 is ₹44), GST included. `express` says whether the address is in an express PIN code. `held_until` is set when a send made now falls outside your delivery hours."
           },
           "event": [
             {

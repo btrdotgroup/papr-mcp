@@ -101,7 +101,7 @@ const collection = {
       description: "Check the key works and see the wallet. With a test key you see the test wallet.",
       item: [
         req("Get balance", "GET", "/balance", {
-          description: "Returns `balance_paise`, `credit_limit_paise` and `available_paise`. Sends fail with `402 insufficient_funds` when the available amount is lower than the price.",
+          description: "Returns `balance_paise`, `credit_limit_paise` and `available_paise`, in whole paise (100 paise = ₹1, so 861800 is ₹8,618). Sends fail with `402 insufficient_funds` when the available amount is lower than the price.",
           tests: [...ok200, "pm.test('has available_paise', () => pm.expect(pm.response.json()).to.have.property('available_paise'));"],
         }),
         req("Reset the test wallet", "POST", "/test/balance/reset", {
@@ -116,7 +116,7 @@ const collection = {
         req("Price a send", "POST", "/quote", {
           headers: [jsonHeader],
           body: json({ page_count: 1, color_mode: "bw", copies: 1, pincode: "560103" }),
-          description: "Price before you send, in paise, GST included. `express` says whether the address is in an express PIN code. `held_until` is set when a send made now falls outside your delivery hours.",
+          description: "Price before you send, in whole paise (100 paise = ₹1, so 4400 is ₹44), GST included. `express` says whether the address is in an express PIN code. `held_until` is set when a send made now falls outside your delivery hours.",
           tests: [...ok200, "pm.test('has amount_paise', () => pm.expect(pm.response.json()).to.have.property('amount_paise'));"],
         }),
       ],
